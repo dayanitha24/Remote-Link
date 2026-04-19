@@ -1,0 +1,48 @@
+# docker-compose.yml
+# Start everything: docker compose up --build
+#
+# AWS production equivalents (from the course PDF):
+#   frontend  → S3 static hosting + CloudFront CDN
+#   backend   → EC2 / ECS Fargate behind ALB
+#   realtime  → API Gateway WebSocket (managed)
+#   database  → Amazon RDS PostgreSQL (Multi-AZ)
+#   storage   → S3 (session audit logs) — already wired in
+
+version: '3.9'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ras-backend
+    ports:
+      - '5000:5000'
+    environment:
+      PORT: 5000
+      NODE_ENV: development
+      JWT_SECRET: super-secret-jwt-key-change-in-prod
+      CLIENT_ORIGIN: http://localhost:3000
+      # ── AWS S3 (optional) ─────────────────────────────
+      # Uncomment and fill to enable session audit logging
+      # AWS_REGION: us-east-1
+      # AWS_S3_BUCKET: your-remotelink-logs
+      # AWS_ACCESS_KEY_ID: your-key
+      # AWS_SECRET_ACCESS_KEY: your-secret
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:5000/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ras-frontend
+    ports:
+      - '3000:80'
+    depends_on:
+      - backend
+    restart: unless-stopped

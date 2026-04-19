@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Base Reset ───────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  background-color: #0a0e1a;
+  color: #c8d8e8;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+/* ─── Custom Scrollbar ─────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0f1520; }
+::-webkit-scrollbar-thumb { background: #1e2d45; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #00ff88; }
+
+/* ─── Scanline overlay (decorative) ───────────────────── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── Utility Classes ──────────────────────────────────── */
+@layer components {
+  .terminal-card {
+    @apply bg-[#0f1520] border border-[#1e2d45] rounded-lg;
+  }
+
+  .btn-primary {
+    @apply bg-[#00ff88] text-[#0a0e1a] font-mono font-bold py-2 px-6 rounded
+           hover:bg-[#00d4ff] transition-all duration-200 uppercase tracking-widest text-sm;
+  }
+
+  .btn-secondary {
+    @apply bg-transparent border border-[#1e2d45] text-[#c8d8e8] font-mono py-2 px-6 rounded
+           hover:border-[#00ff88] hover:text-[#00ff88] transition-all duration-200 uppercase tracking-widest text-sm;
+  }
+
+  .input-terminal {
+    @apply bg-[#070b14] border border-[#1e2d45] text-[#c8d8e8] font-mono
+           rounded px-4 py-2.5 w-full
+           focus:outline-none focus:border-[#00ff88] focus:ring-1 focus:ring-[#00ff88]/30
+           placeholder-[#3a4a5c] transition-colors duration-200;
+  }
+
+  .status-dot {
+    @apply w-2 h-2 rounded-full inline-block;
+  }
+
+  .label-tag {
+    @apply text-xs font-mono text-[#5a7080] uppercase tracking-widest;
+  }
+}
+
+/* ─── Glow Effects ─────────────────────────────────────── */
+.glow-green  { box-shadow: 0 0 20px rgba(0, 255, 136, 0.15); }
+.glow-cyan   { box-shadow: 0 0 20px rgba(0, 212, 255, 0.15); }
+.text-glow   { text-shadow: 0 0 20px rgba(0, 255, 136, 0.5); }
+
+/* ─── Keyframes ────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+@keyframes borderGlow {
+  0%   { background-position: 0%   50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0%   50%; }
+}
+
+@keyframes scanLine {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+/* ─── Animation utility classes (defined here, not via Tailwind JIT)
+       so they are ALWAYS present in the bundle regardless of purging ── */
+.animate-fade-in  { animation: fadeIn  0.3s ease-out both; }
+.animate-slide-up { animation: slideUp 0.3s ease-out both; }
+.animate-blink    { animation: blink   1s step-end infinite; }
+.animate-scan     { animation: scanLine 2s linear infinite; }
+
+/* ─── Animated border ──────────────────────────────────── */
+.border-animated {
+  position: relative;
+}
+.border-animated::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, #00ff88, #00d4ff, #00ff88);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: borderGlow 3s linear infinite;
+  background-size: 200% 200%;
+  pointer-events: none;
+}
