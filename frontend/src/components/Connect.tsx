@@ -5,37 +5,37 @@ import { useWebRTC, PeerRole, Cmd } from '../hooks/useWebRTC';
 interface Props { onBack: () => void; }
 
 const S = {
-  idle:         { color: 'text-[#5a7080]',  dot: 'bg-[#5a7080]',              label: 'IDLE' },
-  connecting:   { color: 'text-[#ffaa00]',  dot: 'bg-[#ffaa00] animate-pulse', label: 'CONNECTING' },
-  connected:    { color: 'text-[#00ff88]',  dot: 'bg-[#00ff88]',              label: 'CONNECTED' },
-  failed:       { color: 'text-[#ff4455]',  dot: 'bg-[#ff4455]',              label: 'FAILED' },
-  disconnected: { color: 'text-[#5a7080]',  dot: 'bg-[#5a7080]',              label: 'DISCONNECTED' },
+  idle: { color: 'text-[#5a7080]', dot: 'bg-[#5a7080]', label: 'IDLE' },
+  connecting: { color: 'text-[#ffaa00]', dot: 'bg-[#ffaa00] animate-pulse', label: 'CONNECTING' },
+  connected: { color: 'text-[#00ff88]', dot: 'bg-[#00ff88]', label: 'CONNECTED' },
+  failed: { color: 'text-[#ff4455]', dot: 'bg-[#ff4455]', label: 'FAILED' },
+  disconnected: { color: 'text-[#5a7080]', dot: 'bg-[#5a7080]', label: 'DISCONNECTED' },
 };
 
 export default function Connect({ onBack }: Props) {
-  const [mode,      setMode]      = useState<PeerRole | null>(null);
-  const [label,     setLabel]     = useState('');
+  const [mode, setMode] = useState<PeerRole | null>(null);
+  const [label, setLabel] = useState('');
   const [sessionId, setSessionId] = useState('');
-  const [activeId,  setActiveId]  = useState<string | null>(null);
-  const [formErr,   setFormErr]   = useState('');
-  const [busy,      setBusy]      = useState(false);
-  const [full,      setFull]      = useState(false);
-  const [copied,    setCopied]    = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [formErr, setFormErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [full, setFull] = useState(false);
+  const [copied, setCopied] = useState(false);
   // cursor position as % of the VIDEO ELEMENT (not screen) — used for local dot
   const [cur, setCur] = useState<{ x: number; y: number } | null>(null);
-  const [clicking,  setClicking]  = useState(false);
+  const [clicking, setClicking] = useState(false);
 
-  const videoRef   = useRef<HTMLVideoElement>(null);
-  const wrapRef    = useRef<HTMLDivElement>(null);
-  const rootRef    = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const {
     status, dataChannelOpen, remoteStream, logs, peerCount, socketReady, captureDims, agentConnected,
     startAsHost, startAsViewer, sendCmd, stopConnection,
   } = useWebRTC();
 
-  const cfg      = S[status] ?? S.idle;
-  const active   = status === 'connecting' || status === 'connected';
+  const cfg = S[status] ?? S.idle;
+  const active = status === 'connecting' || status === 'connected';
   const inSession = (mode === 'host' || mode === 'viewer') && active;
 
   // Assign stream to video element
@@ -43,7 +43,7 @@ export default function Connect({ onBack }: Props) {
     const v = videoRef.current;
     if (!v) return;
     v.srcObject = remoteStream ?? null;
-    if (remoteStream) v.play().catch(() => {});
+    if (remoteStream) v.play().catch(() => { });
   }, [remoteStream]);
 
   // Focus root so keyboard events fire
@@ -76,7 +76,7 @@ export default function Connect({ onBack }: Props) {
 
   async function disconnect() {
     stopConnection();
-    if (activeId && mode === 'host') await apiDisconnect(activeId).catch(() => {});
+    if (activeId && mode === 'host') await apiDisconnect(activeId).catch(() => { });
     setActiveId(null); setMode(null); setCur(null);
   }
 
@@ -92,9 +92,9 @@ export default function Connect({ onBack }: Props) {
   function videoFrac(e: React.MouseEvent): { x: number; y: number } | null {
     const v = videoRef.current;
     if (!v || !v.videoWidth) return null;
-    const r          = v.getBoundingClientRect();
-    const vidAspect  = v.videoWidth / v.videoHeight;
-    const boxAspect  = r.width / r.height;
+    const r = v.getBoundingClientRect();
+    const vidAspect = v.videoWidth / v.videoHeight;
+    const boxAspect = r.width / r.height;
     let rx = r.left, ry = r.top, rw = r.width, rh = r.height;
     if (vidAspect > boxAspect) {
       rh = rw / vidAspect; ry = r.top + (r.height - rh) / 2;
@@ -142,8 +142,8 @@ export default function Connect({ onBack }: Props) {
 
   const onKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (!dataChannelOpen || mode !== 'host') return;
-    if (e.ctrlKey && ['t','w','n','r'].includes(e.key.toLowerCase())) return;
-    if (['F5','F12'].includes(e.key)) return;
+    if (e.ctrlKey && ['t', 'w', 'n', 'r'].includes(e.key.toLowerCase())) return;
+    if (['F5', 'F12'].includes(e.key)) return;
     e.preventDefault();
     sendCmd({
       type: 'key', key: e.key, code: e.code,
@@ -155,9 +155,9 @@ export default function Connect({ onBack }: Props) {
   // Pure CSS percentages — no getBoundingClientRect during render
   function cursorPct(): { left: string; top: string } | null {
     if (!cur || !videoRef.current?.videoWidth) return null;
-    const v         = videoRef.current;
-    const r         = v.getBoundingClientRect();
-    const wr        = wrapRef.current?.getBoundingClientRect() ?? r;
+    const v = videoRef.current;
+    const r = v.getBoundingClientRect();
+    const wr = wrapRef.current?.getBoundingClientRect() ?? r;
     const vidAspect = v.videoWidth / v.videoHeight;
     const boxAspect = r.width / r.height;
     let rx = r.left, ry = r.top, rw = r.width, rh = r.height;
@@ -167,8 +167,8 @@ export default function Connect({ onBack }: Props) {
       rw = rh * vidAspect; rx = r.left + (r.width - rw) / 2;
     }
     const px = ((rx - wr.left) + cur.x * rw);
-    const py = ((ry - wr.top)  + cur.y * rh);
-    const wd = wr.width  || 1;
+    const py = ((ry - wr.top) + cur.y * rh);
+    const wd = wr.width || 1;
     const hd = wr.height || 1;
     return { left: `${(px / wd) * 100}%`, top: `${(py / hd) * 100}%` };
   }
@@ -241,10 +241,9 @@ export default function Connect({ onBack }: Props) {
               {/* Video wrapper */}
               <div
                 ref={wrapRef}
-                className={`relative bg-black select-none ${
-                  full ? 'flex-1' : 'rounded-lg border border-[#1e2d45] overflow-hidden'
-                }`}
-                style={{ minHeight: full ? undefined : '70vh', cursor: remoteStream ? 'none' : 'default' }}
+                className={`relative bg-black select-none ${full ? 'flex-1' : 'rounded-lg border border-[#1e2d45] overflow-hidden'
+                  }`}
+                style={{ minHeight: full ? undefined : '70vh', cursor: 'none' }}
                 onMouseMove={onMove}
                 onMouseLeave={onLeave}
                 onMouseDown={onDown}
@@ -379,7 +378,7 @@ export default function Connect({ onBack }: Props) {
             <div className="space-y-4">
 
               <div className="terminal-card p-5 space-y-3">
-                <div className="flex gap-1.5"><div className="w-2 h-2 rounded-full bg-[#ff4455]"/><div className="w-2 h-2 rounded-full bg-[#ffaa00]"/><div className="w-2 h-2 rounded-full bg-[#00ff88]"/><span className="font-mono text-xs text-[#5a7080] ml-2">host.config</span></div>
+                <div className="flex gap-1.5"><div className="w-2 h-2 rounded-full bg-[#ff4455]" /><div className="w-2 h-2 rounded-full bg-[#ffaa00]" /><div className="w-2 h-2 rounded-full bg-[#00ff88]" /><span className="font-mono text-xs text-[#5a7080] ml-2">host.config</span></div>
                 <p className="font-mono text-sm font-bold text-[#c8d8e8]">🎮 Start as Host</p>
                 <p className="font-mono text-xs text-[#5a7080]">
                   Watch the viewer's live screen. Your cursor appears as a glowing dot on their display.
@@ -398,7 +397,7 @@ export default function Connect({ onBack }: Props) {
               </div>
 
               <div className="terminal-card p-5 space-y-3">
-                <div className="flex gap-1.5"><div className="w-2 h-2 rounded-full bg-[#ff4455]"/><div className="w-2 h-2 rounded-full bg-[#ffaa00]"/><div className="w-2 h-2 rounded-full bg-[#00ff88]"/><span className="font-mono text-xs text-[#5a7080] ml-2">viewer.config</span></div>
+                <div className="flex gap-1.5"><div className="w-2 h-2 rounded-full bg-[#ff4455]" /><div className="w-2 h-2 rounded-full bg-[#ffaa00]" /><div className="w-2 h-2 rounded-full bg-[#00ff88]" /><span className="font-mono text-xs text-[#5a7080] ml-2">viewer.config</span></div>
                 <p className="font-mono text-sm font-bold text-[#c8d8e8]">🖥 Join as Viewer</p>
                 <p className="font-mono text-xs text-[#5a7080]">
                   Paste the Session ID. A screen share prompt appears once the host connects.
